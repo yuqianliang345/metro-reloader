@@ -149,14 +149,6 @@ final class MetroMonitor: ObservableObject {
         }
     }
 
-    func triggerDevTools() {
-        let targetPort = activeInstance.port
-        performAction(workingText: "Opening DevTools...") {
-            try await Self.sendOpenDebugger(port: targetPort)
-            return "DevTools Sent"
-        }
-    }
-
     private func performAction(
         workingText: String,
         operation: @escaping @Sendable () async throws -> String
@@ -354,39 +346,6 @@ final class MetroMonitor: ObservableObject {
         try await sendViaWebSocket(port: port, method: wsMethod)
     }
 
-    private nonisolated static func sendOpenDebugger(port: Int) async throws {
-        let isAlive = await checkMetroStatus(port: port)
-        guard isAlive else {
-            throw NSError(
-                domain: "MetroReloader",
-                code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "未运行 :\(port)"]
-            )
-        }
-
-        guard let url = URL(string: "http://127.0.0.1:\(port)/open-debugger") else {
-            throw URLError(.badURL)
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.timeoutInterval = 3.0
-
-        let (_, response) = try await URLSession.shared.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw URLError(.badServerResponse)
-        }
-        if httpResponse.statusCode == 404 {
-            throw NSError(
-                domain: "MetroReloader",
-                code: 2,
-                userInfo: [NSLocalizedDescriptionKey: "不支持 DevTools"]
-            )
-        }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
-    }
-
     private nonisolated static func sendViaWebSocket(port: Int, method: String) async throws {
         guard let wsUrl = URL(string: "ws://127.0.0.1:\(port)/message") else {
             throw URLError(.badURL)
@@ -466,7 +425,7 @@ struct FloatingOverlayView: View {
             #endif
         }
         .padding(12)
-        .frame(width: 276)
+        .frame(width: 244)
         .animation(.spring(response: 0.28, dampingFraction: 0.85), value: monitor.actionResult)
         .animation(.easeInOut(duration: 0.18), value: monitor.activeInstance.isRunning)
     }
@@ -575,17 +534,6 @@ struct FloatingOverlayView: View {
             }
             .modifier(GlassCapsuleActionModifier(prominent: false, tint: nil, isCircle: false))
             .help("打开客户端 Dev Menu")
-
-            Button {
-                monitor.triggerDevTools()
-            } label: {
-                Image(systemName: "chevron.left.forwardslash.chevron.right")
-                    .font(.system(size: 11.5, weight: .medium))
-                    .padding(.horizontal, 6)
-                    .frame(height: 28)
-            }
-            .modifier(GlassCapsuleActionModifier(prominent: false, tint: nil, isCircle: false))
-            .help("打开 React Native DevTools（需要 RN 0.73+）")
         }
     }
 
@@ -720,10 +668,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         devMenuItem.target = self
         menu.addItem(devMenuItem)
 
-        let devToolsItem = NSMenuItem(title: "打开 DevTools", action: #selector(handleMenuDevTools), keyEquivalent: "j")
-        devToolsItem.target = self
-        menu.addItem(devToolsItem)
-
         menu.addItem(.separator())
 
         let toggleItem = NSMenuItem(title: "显示 / 隐藏悬浮框", action: #selector(handleToggleOverlay), keyEquivalent: "")
@@ -856,18 +800,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
            defaults.object(forKey: positionYKey) != nil {
             let originX = defaults.double(forKey: positionXKey)
             let originY = defaults.double(forKey: positionYKey)
-            return NSRect(x: originX, y: originY, width: 276, height: 84)
+            return NSRect(x: originX, y: originY, width: 244, height: 84)
         }
 
         if let visibleFrame = NSScreen.main?.visibleFrame {
             return NSRect(
-                x: visibleFrame.maxX - 292,
+                x: visibleFrame.maxX - 260,
                 y: visibleFrame.maxY - 140,
-                width: 276,
+                width: 244,
                 height: 84
             )
         }
-        return NSRect(x: 200, y: 200, width: 276, height: 84)
+        return NSRect(x: 200, y: 200, width: 244, height: 84)
     }
 
     @objc private func handlePanelMoved() {
@@ -882,10 +826,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func handleMenuDevMenu() {
         monitor.triggerDevMenu()
-    }
-
-    @objc private func handleMenuDevTools() {
-        monitor.triggerDevTools()
     }
 
     @objc private func handleToggleOverlay() {

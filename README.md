@@ -4,7 +4,7 @@
 
 <h1 align="center">MetroReloader</h1>
 
-一个轻量级的 macOS 原生置顶悬浮控制窗（Liquid Glass / 磨砂玻璃风格），一键向 React Native 的 Metro Bundler 发送 **Reload**、打开 **Dev Menu** 或 **DevTools**。
+一个轻量级的 macOS 原生置顶悬浮控制窗（Liquid Glass / 磨砂玻璃风格），一键向 React Native 的 Metro Bundler 发送 **Reload** 或打开 **Dev Menu**。
 
 <p align="center">
   <img src="docs/screenshot.png" alt="MetroReloader 截图" width="360">
@@ -38,14 +38,13 @@ cd metro-reloader
 
 1. 启动 Metro 后打开 MetroReloader，悬浮窗会自动识别运行中的实例。
 2. 左上角下拉框显示 `项目名 :端口`，多个 Metro 同时运行时可在此切换；选择「添加自定义端口...」可添加非常规端口。
-3. 点击 **Reload** 重载当前 App，点击 **Menu** 打开 Dev Menu，点击 `</>` 图标按钮打开 React Native DevTools（等同于在 Metro 终端按 `j`，需要 RN 0.73+，默认打开第一个已连接的设备）。
-4. 点击右上角 `−` 收起到菜单栏；再次双击 `.app` 或通过菜单栏图标即可唤出。菜单栏也提供 Reload、Dev Menu、DevTools、添加端口与退出。
+3. 点击 **Reload** 重载当前 App，点击 **Menu** 打开 Dev Menu。
+4. 点击右上角 `−` 收起到菜单栏；再次双击 `.app` 或通过菜单栏图标即可唤出。菜单栏也提供 Reload、Dev Menu、添加端口与退出。
 
 ## 常见问题
 
 - **提示「未运行 :端口」**：该端口上没有 Metro，或 `http://127.0.0.1:<端口>/status` 未返回 `packager-status:running`。
 - **真机能用吗？**：可以。命令发给 Mac 上的 Metro，再由 Metro 转发给已连接的设备 / 模拟器，真机需已连接到该 Metro。
-- **点 DevTools 提示「不支持 DevTools」**：当前 Metro 没有 `/open-debugger` 接口，通常是 RN 版本低于 0.73。
 - **没有识别到 Metro**：用「添加自定义端口...」手动添加。
 
 ## 自行构建通用二进制
