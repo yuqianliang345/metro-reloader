@@ -43,10 +43,10 @@ func renderIconPNGData(pixelSize: Int) throws -> Data {
     cgContext.setShadow(
         offset: CGSize(width: 0, height: -size * 0.022),
         blur: size * 0.045,
-        color: NSColor.black.withAlphaComponent(0.38).cgColor
+        color: NSColor.black.withAlphaComponent(0.42).cgColor
     )
     cgContext.addPath(cardPath)
-    cgContext.setFillColor(NSColor(calibratedRed: 0.05, green: 0.07, blue: 0.06, alpha: 1.0).cgColor)
+    cgContext.setFillColor(NSColor(calibratedRed: 0.04, green: 0.06, blue: 0.05, alpha: 1.0).cgColor)
     cgContext.fillPath()
     cgContext.restoreGState()
 
@@ -55,77 +55,110 @@ func renderIconPNGData(pixelSize: Int) throws -> Data {
     cgContext.addPath(cardPath)
     cgContext.clip()
 
-    let editorRect = cardRect
-    cgContext.setFillColor(NSColor(calibratedRed: 0.055, green: 0.075, blue: 0.065, alpha: 1.0).cgColor)
-    cgContext.fill(editorRect)
+    let bgColors = [
+        NSColor(calibratedRed: 0.085, green: 0.115, blue: 0.098, alpha: 1.0).cgColor,
+        NSColor(calibratedRed: 0.045, green: 0.065, blue: 0.055, alpha: 1.0).cgColor,
+        NSColor(calibratedRed: 0.028, green: 0.040, blue: 0.034, alpha: 1.0).cgColor
+    ] as CFArray
+    if let bgGradient = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0.0, 0.55, 1.0]) {
+        cgContext.drawLinearGradient(
+            bgGradient,
+            start: CGPoint(x: cardRect.minX, y: cardRect.maxY),
+            end: CGPoint(x: cardRect.maxX, y: cardRect.minY),
+            options: []
+        )
+    }
 
-    let titleBarHeight = editorRect.height * 0.15
+    let ambientColors = [
+        NSColor(calibratedRed: 0.16, green: 0.78, blue: 0.44, alpha: 0.14).cgColor,
+        NSColor(calibratedRed: 0.16, green: 0.78, blue: 0.44, alpha: 0.0).cgColor
+    ] as CFArray
+    if let ambientGradient = CGGradient(colorsSpace: colorSpace, colors: ambientColors, locations: [0.0, 1.0]) {
+        cgContext.drawRadialGradient(
+            ambientGradient,
+            startCenter: CGPoint(x: size * 0.54, y: size * 0.46),
+            startRadius: 0,
+            endCenter: CGPoint(x: size * 0.54, y: size * 0.46),
+            endRadius: cardRect.width * 0.62,
+            options: []
+        )
+    }
+
+    if pixelSize >= 64 {
+        let scanlineStep = max(2.0, size * 0.014)
+        cgContext.setFillColor(NSColor.black.withAlphaComponent(0.10).cgColor)
+        var scanY = cardRect.minY
+        while scanY < cardRect.maxY {
+            cgContext.fill(CGRect(x: cardRect.minX, y: scanY, width: cardRect.width, height: scanlineStep * 0.38))
+            scanY += scanlineStep
+        }
+    }
+
+    let titleBarHeight = cardRect.height * 0.125
     let titleBarRect = CGRect(
-        x: editorRect.minX,
-        y: editorRect.maxY - titleBarHeight,
-        width: editorRect.width,
+        x: cardRect.minX,
+        y: cardRect.maxY - titleBarHeight,
+        width: cardRect.width,
         height: titleBarHeight
     )
-    cgContext.setFillColor(NSColor(calibratedRed: 0.11, green: 0.135, blue: 0.125, alpha: 1.0).cgColor)
+    cgContext.setFillColor(NSColor.white.withAlphaComponent(0.035).cgColor)
     cgContext.fill(titleBarRect)
 
-    let gutterWidth = editorRect.width * 0.115
-    let gutterRect = CGRect(
-        x: editorRect.minX,
-        y: editorRect.minY,
-        width: gutterWidth,
-        height: editorRect.height - titleBarHeight
-    )
-    cgContext.setFillColor(NSColor(calibratedRed: 0.08, green: 0.105, blue: 0.095, alpha: 1.0).cgColor)
-    cgContext.fill(gutterRect)
-
-    let borderColor = NSColor(calibratedRed: 0.17, green: 0.22, blue: 0.19, alpha: 1.0).cgColor
-    let hairLine = max(1.0, size * 0.005)
-
-    cgContext.setStrokeColor(borderColor)
-    cgContext.setLineWidth(hairLine)
-    cgContext.move(to: CGPoint(x: editorRect.minX, y: titleBarRect.minY))
-    cgContext.addLine(to: CGPoint(x: editorRect.maxX, y: titleBarRect.minY))
+    cgContext.setStrokeColor(NSColor.white.withAlphaComponent(0.08).cgColor)
+    cgContext.setLineWidth(max(1.0, size * 0.003))
+    cgContext.move(to: CGPoint(x: cardRect.minX, y: titleBarRect.minY))
+    cgContext.addLine(to: CGPoint(x: cardRect.maxX, y: titleBarRect.minY))
     cgContext.strokePath()
 
-    cgContext.move(to: CGPoint(x: gutterRect.maxX, y: editorRect.minY))
-    cgContext.addLine(to: CGPoint(x: gutterRect.maxX, y: titleBarRect.minY))
-    cgContext.strokePath()
+    let dotSize = size * 0.022
+    let dotY = titleBarRect.midY - dotSize / 2
+    let dotX = cardRect.minX + cardRect.width * 0.12
+    cgContext.setFillColor(NSColor(calibratedRed: 0.25, green: 0.90, blue: 0.50, alpha: 0.78).cgColor)
+    cgContext.fillEllipse(in: CGRect(x: dotX, y: dotY, width: dotSize, height: dotSize))
 
-    let stripeCount = 4
-    let stripeSpacing = titleBarHeight * 0.145
-    let stripeSpanHeight = CGFloat(stripeCount - 1) * stripeSpacing
-    let firstStripeY = titleBarRect.midY - stripeSpanHeight / 2
-    let closeBoxSize = titleBarHeight * 0.44
-    let closeBoxRect = CGRect(
-        x: titleBarRect.minX + titleBarHeight * 0.82,
-        y: titleBarRect.midY - closeBoxSize / 2,
-        width: closeBoxSize,
-        height: closeBoxSize
+    let portLabelFont = NSFont(name: "Menlo-Bold", size: size * 0.042)
+        ?? NSFont.monospacedSystemFont(ofSize: size * 0.042, weight: .semibold)
+    let portLabel = NSAttributedString(
+        string: ":8081",
+        attributes: [
+            .font: portLabelFont,
+            .foregroundColor: NSColor(calibratedRed: 0.36, green: 0.64, blue: 0.47, alpha: 0.55)
+        ]
     )
-    let stripeLeftX = closeBoxRect.maxX + titleBarHeight * 0.28
-    let stripeRightX = titleBarRect.maxX - titleBarHeight * 0.80
+    let portSize = portLabel.size()
+    portLabel.draw(at: CGPoint(
+        x: cardRect.maxX - cardRect.width * 0.12 - portSize.width,
+        y: titleBarRect.midY - portSize.height / 2
+    ))
 
-    cgContext.setStrokeColor(NSColor(calibratedRed: 0.23, green: 0.28, blue: 0.25, alpha: 1.0).cgColor)
-    cgContext.setLineWidth(max(1.0, size * 0.004))
-    for stripeIndex in 0..<stripeCount {
-        let yPos = firstStripeY + CGFloat(stripeIndex) * stripeSpacing
-        cgContext.move(to: CGPoint(x: stripeLeftX, y: yPos))
-        cgContext.addLine(to: CGPoint(x: stripeRightX, y: yPos))
+    let sheenPath = CGMutablePath()
+    sheenPath.move(to: CGPoint(x: cardRect.minX, y: cardRect.maxY))
+    sheenPath.addLine(to: CGPoint(x: cardRect.maxX * 0.72, y: cardRect.maxY))
+    sheenPath.addLine(to: CGPoint(x: cardRect.minX + cardRect.width * 0.26, y: cardRect.minY))
+    sheenPath.addLine(to: CGPoint(x: cardRect.minX, y: cardRect.minY))
+    sheenPath.closeSubpath()
+    cgContext.addPath(sheenPath)
+    let sheenColors = [
+        NSColor.white.withAlphaComponent(0.065).cgColor,
+        NSColor.white.withAlphaComponent(0.0).cgColor
+    ] as CFArray
+    cgContext.saveGState()
+    cgContext.clip()
+    if let sheenGradient = CGGradient(colorsSpace: colorSpace, colors: sheenColors, locations: [0.0, 1.0]) {
+        cgContext.drawLinearGradient(
+            sheenGradient,
+            start: CGPoint(x: cardRect.minX, y: cardRect.maxY),
+            end: CGPoint(x: cardRect.midX, y: cardRect.midY),
+            options: []
+        )
     }
-    cgContext.strokePath()
-
-    cgContext.setFillColor(NSColor(calibratedRed: 0.08, green: 0.10, blue: 0.09, alpha: 1.0).cgColor)
-    cgContext.fill(closeBoxRect)
-    cgContext.setStrokeColor(NSColor(calibratedRed: 0.34, green: 0.43, blue: 0.38, alpha: 1.0).cgColor)
-    cgContext.setLineWidth(max(1.0, size * 0.0045))
-    cgContext.stroke(closeBoxRect)
+    cgContext.restoreGState()
 
     cgContext.restoreGState()
 
     let rimColors = [
-        NSColor.white.withAlphaComponent(0.28).cgColor,
-        NSColor(calibratedRed: 0.16, green: 0.28, blue: 0.21, alpha: 0.45).cgColor
+        NSColor.white.withAlphaComponent(0.32).cgColor,
+        NSColor(calibratedRed: 0.18, green: 0.36, blue: 0.26, alpha: 0.35).cgColor
     ] as CFArray
     cgContext.saveGState()
     cgContext.addPath(cardPath)
@@ -142,27 +175,31 @@ func renderIconPNGData(pixelSize: Int) throws -> Data {
     }
     cgContext.restoreGState()
 
-    let codeFont = NSFont(name: "Menlo-Bold", size: size * 0.148)
-        ?? NSFont.monospacedSystemFont(ofSize: size * 0.148, weight: .bold)
-    let lineNumFont = NSFont(name: "Menlo-Bold", size: size * 0.068)
-        ?? NSFont.monospacedSystemFont(ofSize: size * 0.068, weight: .semibold)
+    let topFont = NSFont(name: "Menlo-Bold", size: size * 0.128)
+        ?? NSFont.monospacedSystemFont(ofSize: size * 0.128, weight: .bold)
+    let mainFont = NSFont(name: "Menlo-Bold", size: size * 0.146)
+        ?? NSFont.monospacedSystemFont(ofSize: size * 0.146, weight: .bold)
+    let lineNumFont = NSFont(name: "Menlo-Bold", size: size * 0.056)
+        ?? NSFont.monospacedSystemFont(ofSize: size * 0.056, weight: .semibold)
 
-    let inkColor = NSColor(calibratedRed: 0.24, green: 0.91, blue: 0.49, alpha: 1.0)
-    let mutedInkColor = NSColor(calibratedRed: 0.28, green: 0.52, blue: 0.37, alpha: 1.0)
+    let softGreen = NSColor(calibratedRed: 0.22, green: 0.76, blue: 0.44, alpha: 0.95)
+    let brightGreen = NSColor(calibratedRed: 0.30, green: 0.96, blue: 0.55, alpha: 1.0)
+    let gutterGreen = NSColor(calibratedRed: 0.26, green: 0.46, blue: 0.34, alpha: 0.75)
 
-    let codeAreaCenterY = (editorRect.minY + titleBarRect.minY) / 2 + size * 0.048
+    let codeAreaCenterY = (cardRect.minY + titleBarRect.minY) / 2 + size * 0.025
     let lineGap = size * 0.205
-    let row1Y = codeAreaCenterY + lineGap * 0.50
+    let row1Y = codeAreaCenterY + lineGap * 0.52
     let row2Y = codeAreaCenterY - lineGap * 0.50
-    let codeStartX = gutterRect.maxX + editorRect.width * 0.042
+    let gutterCenterX = cardRect.minX + cardRect.width * 0.095
+    let codeStartX = cardRect.minX + cardRect.width * 0.160
 
     let line1 = NSAttributedString(
         string: "metro_",
-        attributes: [.font: codeFont, .foregroundColor: inkColor]
+        attributes: [.font: topFont, .foregroundColor: softGreen]
     )
     let line2 = NSAttributedString(
-        string: "reload_",
-        attributes: [.font: codeFont, .foregroundColor: inkColor]
+        string: "reload",
+        attributes: [.font: mainFont, .foregroundColor: brightGreen]
     )
 
     let line1Size = line1.size()
@@ -170,25 +207,43 @@ func renderIconPNGData(pixelSize: Int) throws -> Data {
     cgContext.saveGState()
     cgContext.setShadow(
         offset: .zero,
-        blur: size * 0.022,
-        color: NSColor(calibratedRed: 0.18, green: 0.90, blue: 0.45, alpha: 0.26).cgColor
+        blur: size * 0.026,
+        color: NSColor(calibratedRed: 0.22, green: 0.95, blue: 0.50, alpha: 0.32).cgColor
     )
     line1.draw(at: CGPoint(x: codeStartX, y: row1Y - line1Size.height / 2))
     line2.draw(at: CGPoint(x: codeStartX, y: row2Y - line2Size.height / 2))
+
+    let cursorWidth = size * 0.058
+    let cursorHeight = line2Size.height * 0.72
+    let cursorRect = CGRect(
+        x: codeStartX + line2Size.width + size * 0.016,
+        y: row2Y - cursorHeight / 2 + size * 0.004,
+        width: cursorWidth,
+        height: cursorHeight
+    )
+    let cursorPath = CGPath(
+        roundedRect: cursorRect,
+        cornerWidth: size * 0.014,
+        cornerHeight: size * 0.014,
+        transform: nil
+    )
+    cgContext.addPath(cursorPath)
+    cgContext.setFillColor(brightGreen.cgColor)
+    cgContext.fillPath()
     cgContext.restoreGState()
 
     let num1 = NSAttributedString(
         string: "1",
-        attributes: [.font: lineNumFont, .foregroundColor: mutedInkColor]
+        attributes: [.font: lineNumFont, .foregroundColor: gutterGreen]
     )
     let num2 = NSAttributedString(
         string: "2",
-        attributes: [.font: lineNumFont, .foregroundColor: mutedInkColor]
+        attributes: [.font: lineNumFont, .foregroundColor: gutterGreen]
     )
     let num1Size = num1.size()
     let num2Size = num2.size()
-    num1.draw(at: CGPoint(x: gutterRect.midX - num1Size.width / 2, y: row1Y - num1Size.height / 2))
-    num2.draw(at: CGPoint(x: gutterRect.midX - num2Size.width / 2, y: row2Y - num2Size.height / 2))
+    num1.draw(at: CGPoint(x: gutterCenterX - num1Size.width / 2, y: row1Y - num1Size.height / 2))
+    num2.draw(at: CGPoint(x: gutterCenterX - num2Size.width / 2, y: row2Y - num2Size.height / 2))
 
     NSGraphicsContext.restoreGraphicsState()
 
