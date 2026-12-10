@@ -1,4 +1,8 @@
-# MetroReloader
+<p align="center">
+  <img src="docs/icon.png" alt="MetroReloader 图标" width="128">
+</p>
+
+<h1 align="center">MetroReloader</h1>
 
 一个轻量级的 macOS 原生置顶悬浮控制窗（Liquid Glass / 磨砂玻璃风格），一键向 React Native 的 Metro Bundler 发送 **Reload** 或打开 **Dev Menu**。
 
@@ -81,4 +85,5 @@ defaults delete com.ym.MetroReloader 2>/dev/null
 | `install.sh` | 一键编译并安装 |
 | `build-universal.sh` | 构建 `arm64 + x86_64` 通用版 `.app` 与 `.zip` |
 | `.github/workflows/release.yml` | 打 tag 自动构建发布 |
+| `docs/icon.png` | 应用图标 |
 | `docs/screenshot.png` | README 截图 |
