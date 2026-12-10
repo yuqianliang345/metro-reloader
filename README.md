@@ -26,18 +26,6 @@
 
 ## 安装
 
-### 方式一：下载预编译包
-
-前往 [Releases](https://github.com/yuqianliang345/metro-reloader/releases) 下载 `MetroReloader-macOS-Universal.zip`，解压后拖入 `/Applications`。
-
-首次打开若被系统拦截，执行：
-
-```bash
-xattr -dr com.apple.quarantine /Applications/MetroReloader.app
-```
-
-### 方式二：从源码编译安装
-
 ```bash
 git clone https://github.com/yuqianliang345/metro-reloader.git
 cd metro-reloader
@@ -66,8 +54,6 @@ cd metro-reloader
 ```bash
 ./build-universal.sh
 ```
-
-推送 `v*` 格式的 tag 会通过 GitHub Actions 自动构建并发布 Release。
 
 ## 卸载
 
